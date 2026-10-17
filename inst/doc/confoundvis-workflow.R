@@ -2,6 +2,7 @@
 has_sm <- requireNamespace("sensemakr", quietly = TRUE)
 has_kf <- requireNamespace("konfound", quietly = TRUE)
 has_ev <- requireNamespace("EValue", quietly = TRUE)
+has_dos2 <- requireNamespace("DOS2", quietly = TRUE)
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
                       fig.width = 6.5, fig.height = 4, eval = has_sm)
 
@@ -46,9 +47,10 @@ plot_sensitivity_love(imp)
 imp_it <- covariate_impacts(fit, "directlyharmed", metric = "itcv")
 plot_sensitivity_love(imp_it)
 
-## ----contour------------------------------------------------------------------
-plot_sensitivity_contour(attr(imp_it, "threshold"),
-                         benchmarks = imp_it[!is.na(imp_it$r_yu), ])
+## ----contour, fig.width = 6, fig.height = 6.3---------------------------------
+plot_sensitivity_contour(itcv = it,
+                         benchmarks = imp_it[!is.na(imp_it$r_yu), ],
+                         limits = c(-0.5, 0.5))
 
 ## ----report-------------------------------------------------------------------
 sens_report(p_r2)
@@ -71,4 +73,23 @@ c(confoundvis = it$itcv, konfound_itcvGz = k$itcvGz)
 e <- EValue::evalues.RR(est = 1.8, lo = 1.3, hi = 2.5)
 p_ev <- from_evalue(e, lambda = seq(1, 4, by = 0.01))
 plot_robustness_curve(p_ev, points = FALSE)
+
+## ----pairs, eval = has_dos2---------------------------------------------------
+data("werfel", package = "DOS2")
+d <- werfel$serpc_p - werfel$cerpc_p
+p_gam <- sens_path_pairs(d, gamma = seq(1, 6, by = 0.01))
+robustness_points(p_gam)
+sens_report(p_gam)
+plot_robustness_curve(p_gam, points = FALSE)
+
+## ----surface-r2, fig.width = 6.5, fig.height = 5------------------------------
+s_r2 <- sens_surface(p_r2)
+s_r2
+plot_sensitivity_surface(s_r2, benchmarks = head(imp[order(-imp$impact), ], 4))
+
+## ----surface-pairs, eval = has_dos2, fig.width = 6.5, fig.height = 5----------
+plot_sensitivity_surface(sens_surface(p_gam))
+
+## ----table--------------------------------------------------------------------
+sens_table(partial_r2 = p_r2, itcv = it$path, sensemakr = p_sm)
 
