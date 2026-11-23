@@ -9,7 +9,8 @@ from_konfound(
   dof = NULL,
   lambda = seq(0, 0.5, by = 0.01),
   treatment = NA_character_,
-  index = c("IT", "RIR")
+  index = c("IT", "RIR"),
+  alpha = 0.05
 )
 }
 \arguments{
@@ -26,6 +27,12 @@ of replacement proportions in \[0, 1\] for `index = "RIR"` (default
 \item{treatment}{Optional label for the treatment.}
 
 \item{index}{`"IT"` (default) or `"RIR"`.}
+
+\item{alpha}{The significance level used in the `konfound` call (konfound's
+default is 0.05). It is recorded with the path so that
+[robustness_points()] and [sens_report()] report the right level; it does
+not change konfound's threshold. Use `NA` if the threshold was not set
+from a significance level.}
 }
 \value{
 A `confoundsens` object. For `index = "IT"` it is on the

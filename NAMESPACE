@@ -5,15 +5,21 @@ S3method(as_confoundsens,data.frame)
 S3method(as_confoundsens,default)
 S3method(as_confoundsens,lm)
 S3method(as_confoundsens,sensemakr)
+S3method(plot,confoundvis_profile)
+S3method(plot,confoundvis_result)
 S3method(print,confoundsens)
 S3method(print,confoundsurf)
+S3method(print,confoundvis_profile)
 S3method(print,confoundvis_report)
+S3method(print,confoundvis_result)
 S3method(print,confoundvis_table)
 S3method(print,summary.confoundsens)
 S3method(summary,confoundsens)
 export(as_confoundsens)
+export(confoundvis)
 export(covariate_impacts)
 export(from_evalue)
+export(from_iv_sensemakr)
 export(from_konfound)
 export(from_sensemakr)
 export(itcv_lm)
@@ -24,23 +30,30 @@ export(plot_sensitivity_love)
 export(plot_sensitivity_surface)
 export(rir_lm)
 export(robustness_points)
+export(sens_dml)
 export(sens_path_lm)
 export(sens_path_pairs)
+export(sens_profile)
 export(sens_report)
+export(sens_risk_difference)
 export(sens_surface)
 export(sens_table)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,coord_equal)
-importFrom(ggplot2,facet_wrap)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,geom_path)
-importFrom(ggplot2,geom_point)
-importFrom(ggplot2,geom_ribbon)
-importFrom(ggplot2,geom_text)
-importFrom(ggplot2,geom_vline)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,labs)
+importFrom(ggplot2,
+  aes,
+  coord_equal,
+  facet_wrap,
+  geom_line,
+  geom_path,
+  geom_point,
+  geom_ribbon,
+  geom_text,
+  geom_vline,
+  ggplot,
+  labs
+)
 importFrom(graphics,par)
 importFrom(rlang,.data)
-importFrom(stats,coef)
-importFrom(stats,lm)
+importFrom(stats,
+  coef,
+  lm
+)

@@ -3,6 +3,9 @@ has_sm <- requireNamespace("sensemakr", quietly = TRUE)
 has_kf <- requireNamespace("konfound", quietly = TRUE)
 has_ev <- requireNamespace("EValue", quietly = TRUE)
 has_dos2 <- requireNamespace("DOS2", quietly = TRUE)
+has_iv <- requireNamespace("iv.sensemakr", quietly = TRUE)
+has_dml <- requireNamespace("DoubleML", quietly = TRUE) &&
+  requireNamespace("mlr3learners", quietly = TRUE)
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
                       fig.width = 6.5, fig.height = 4, eval = has_sm)
 
@@ -81,6 +84,40 @@ p_gam <- sens_path_pairs(d, gamma = seq(1, 6, by = 0.01))
 robustness_points(p_gam)
 sens_report(p_gam)
 plot_robustness_curve(p_gam, points = FALSE)
+
+## ----rd, eval = TRUE----------------------------------------------------------
+library(confoundvis)
+set.seed(104)
+n <- 2000
+example_data <- data.frame(baseline = rnorm(n))
+example_data$treated <- rbinom(n, 1, plogis(-0.2 + 0.5 * example_data$baseline))
+example_data$event <- rbinom(
+  n, 1, plogis(-1.5 + 0.45 * example_data$treated + 0.4 * example_data$baseline)
+)
+
+fit_b <- glm(event ~ treated + baseline, family = binomial(), data = example_data)
+rd <- sens_risk_difference(fit_b, "treated", p1 = 0.4, p0 = 0.2, threshold = 0.02)
+sens_report(rd)
+plot_robustness_curve(rd, points = FALSE)
+
+## ----iv, eval = has_iv--------------------------------------------------------
+data("card", package = "iv.sensemakr")
+xm <- model.matrix(~ exper + expersq + black + south + smsa + reg661 + reg662 +
+                     reg663 + reg664 + reg665 + reg666 + reg667 + reg668 + smsa66,
+                   data = card)
+iv <- iv.sensemakr::iv_fit(card$lwage, card$educ, card$nearc4, xm)
+p_iv <- from_iv_sensemakr(iv.sensemakr::sensemakr(iv, benchmark_covariates = c("black", "smsa")))
+robustness_points(p_iv)
+
+## ----dml, eval = has_dml------------------------------------------------------
+library(DoubleML)
+set.seed(1)
+dat <- make_plr_CCDDHNR2018(n_obs = 500, return_type = "data.table")
+plr <- DoubleMLPLR$new(DoubleMLData$new(dat, y_col = "y", d_cols = "d"),
+                       ml_l = mlr3::lrn("regr.lm"), ml_m = mlr3::lrn("regr.lm"))
+plr$fit(store_predictions = TRUE)
+p_dml <- sens_dml(plr)
+robustness_points(p_dml)
 
 ## ----surface-r2, fig.width = 6.5, fig.height = 5------------------------------
 s_r2 <- sens_surface(p_r2)

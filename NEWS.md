@@ -1,3 +1,115 @@
+# confoundvis 0.4.0
+
+This release includes the changes prepared as 0.3.1, which was not released.
+
+## New frameworks
+
+* `sens_risk_difference()` gives sensitivity analysis on the absolute-risk
+  scale for a binary outcome and a binary treatment analysed with logistic
+  regression. A hypothetical binary confounder is described by its
+  prevalence among the treated and the untreated and its association with
+  the outcome (an odds ratio, or a risk difference), as in Lin, Psaty, and
+  Kronmal (1998). The function returns the standardized risks and risk
+  difference (ATE or ATT) for each confounder strength and the strengths at
+  which the risk difference reaches a practical threshold and zero. The
+  range across scenarios is reported separately from sampling error
+  (delta-method standard errors). Without confounding it equals
+  `marginaleffects::avg_comparisons()`, estimate and standard error; the
+  risk-difference version equals the correction used by
+  `episensr::confounders(type = "RD")`. `confoundvis(glm, risk = list(...))`
+  adds it to the RIR. This answers the request for logistic-model support
+  in the review of the 0.3.0 article. Scenarios that imply risks outside
+  [0, 1] are not used, offsets are kept, the threshold may lie on either
+  side of zero, and the report and plot use the level given in `alpha`.
+  For the risk-difference version, the confounder-outcome risk difference
+  is an average that may vary with the covariates; a value is used only if
+  some such pattern keeps every person's risks in [0, 1], and the largest
+  such value is the average of the person-level limits. Prevalences of 0
+  or 1 are handled.
+  The report says so in words when the estimate is already within the
+  threshold without confounding, or when no confounder strength reaches
+  the threshold or zero (the bias is bounded for given prevalences), and it
+  separates a baseline confidence interval that contains the threshold from
+  one entirely past it. Surfaces draw thresholds on either side of zero.
+* The README quick start now leads with this workflow on simulated data.
+* `plot_robustness_curve()` draws bands at the level stored in the path
+  (for example 99% for a path built with `alpha = 0.01`), not always 95%.
+* The vignette has new sections on risk differences (simulated data),
+  instrumental variables, and DoubleML.
+
+* `from_iv_sensemakr()` imports the sensitivity analysis of instrumental
+  variable estimates from 'iv.sensemakr' (Cinelli and Hazlett, 2025). The
+  path follows the equal-strength line on which 'iv.sensemakr' defines its
+  robustness value and reproduces it, together with the extreme robustness
+  value and the benchmark bounds. Significance is judged from the
+  bias-adjusted Anderson-Rubin confidence limits, which stay valid with a
+  weak instrument and can be unbounded.
+* `sens_dml()` computes the omitted-variable-bias analysis of Chernozhukov
+  et al. (2024) for `DoubleMLPLR` and `DoubleMLIRM` (ATE) fits from the R
+  package 'DoubleML', which does not provide it. It follows the Python
+  package 'doubleml' (0.11) formula by formula, including its aggregation
+  over repeated sample splits, and agrees with it to machine precision for
+  the bounds and confidence limits (robustness values to the tolerance of
+  the Python optimizer). The fit needs `store_predictions = TRUE`.
+* `sens_surface()` and `plot_sensitivity_surface()` support both: the plane
+  of the two partial R2 values for instrumental variables (with the
+  'iv.sensemakr' benchmark bounds) and the plane of `cf_d` and `cf_y` for
+  DoubleML.
+* `confoundvis()` accepts 'iv.sensemakr' results and DoubleML fits.
+* `plot_robustness_curve()` draws the stored confidence limits of these
+  paths instead of +/- 1.96 standard errors.
+* `robustness_points()` has a new rule, "adjusted confidence limit", and
+  uses a default level stored in the path (`meta$default_alpha`) when
+  there is one. `sens_table()` reports RV for instrumental variables and
+  RVa for DoubleML.
+
+
+## Bug fixes
+
+* `robustness_points()`, `sens_report()`, and `sens_table()` no longer
+  ignore `alpha` for paths whose threshold was fixed when they were built
+  (ITCV, RIR, and Rosenbaum paths). `alpha` now defaults to the stored
+  level; asking for a different level is an error that says how to rebuild
+  the path. Previously the stored threshold was used silently, and
+  `sens_report()` could print a level that was not the one used. The level
+  used is now returned in a new `alpha` column.
+* `from_konfound()` gains an `alpha` argument (default 0.05, konfound's
+  default) so imported paths record their level.
+* `rir_lm()` with a substantive `threshold` records no significance level.
+
+## New features
+
+* `confoundvis()` runs everything in one call. Give it a fitted `lm` and the
+  treatment name, a `glm` (RIR through 'konfound'), or a vector of
+  matched-pair differences (Rosenbaum bounds). It prints a table and a
+  plain-language summary, compares the result with the measured
+  covariates, and has `plot()` methods for the paths, the covariate
+  benchmarks, and the surface.
+* `sens_profile()` runs the partial R2, ITCV, and RIR analyses for one
+  coefficient in one call, adds any further paths (for example an E-value
+  or Rosenbaum path), and returns an object that prints as a side-by-side
+  table and plots as one figure with one panel per analysis.
+* `covariate_impacts()` gains a `labels` argument for readable covariate
+  names, used by `plot_sensitivity_love()`, `plot_sensitivity_contour()`,
+  and `plot_sensitivity_surface()`.
+
+## Performance
+
+* `covariate_impacts()` computes every benchmark from one cross-product
+  matrix instead of refitting the model for each term. With one million
+  observations and 20 covariates it now takes about 5 seconds instead of
+  more than 3 minutes. Results agree with the previous version to within
+  rounding error; for an exactly aliased term the correlations are now 0
+  rather than `NA`.
+
+## Documentation
+
+* Native functions given a `glm` fit now explain how to analyse it with
+  'konfound' and `from_konfound()` (RIR for logistic regression) or with
+  'EValue' and `from_evalue()`.
+* `covariate_impacts()` documents how factors, ordered factors, and
+  separately entered dummy variables are benchmarked.
+
 # confoundvis 0.3.0
 
 ## Scope
