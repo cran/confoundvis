@@ -1,3 +1,24 @@
+# confoundvis 0.4.2
+
+* `from_iv_sensemakr()` no longer returns a missing value at zero confounding
+  when rounding makes the discriminant of the Anderson-Rubin quadratic slightly
+  negative. This caused example and test failures on Linux ARM64. Results on
+  other platforms are unchanged.
+* `robustness_points()` takes the direction of the original conclusion from the
+  first finite value of the path.
+
+# confoundvis 0.4.1
+
+Version evaluated in the article submitted to BMC Medical Research
+Methodology; archived at Zenodo together with the replication scripts in
+`paper/`.
+
+* `sens_risk_difference(confounder_effect = "risk_difference")` no longer
+  reports separate arm risks in `meta$risks`. With a confounder effect that
+  may vary with the covariates, only the risk difference is determined by
+  its average; the arm risks depend on how the effect varies. The risk
+  difference, its standard error, and all crossings are unchanged.
+
 # confoundvis 0.4.0
 
 This release includes the changes prepared as 0.3.1, which was not released.
