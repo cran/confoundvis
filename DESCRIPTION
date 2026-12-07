@@ -2,7 +2,7 @@ Package: confoundvis
 Type: Package
 Title: A Common Interface for Visualizing and Reporting Sensitivity
         Analyses for Unmeasured Confounding
-Version: 0.4.2
+Version: 0.4.3
 Authors@R: 
     person(
       given = "Subir",
@@ -51,8 +51,8 @@ URL: https://github.com/subirhait/confoundvis
 BugReports: https://github.com/subirhait/confoundvis/issues
 NeedsCompilation: no
 Config/roxygen2/version: 8.1.1
-Packaged: 2026-11-30 02:39:32 UTC; subir
+Packaged: 2026-12-07 00:13:02 UTC; subir
 Author: Subir Hait [aut, cre] (ORCID: <https://orcid.org/0009-0004-9871-9677>)
 Maintainer: Subir Hait <haitsubi@msu.edu>
 Repository: CRAN
-Date/Publication: 2026-11-30 03:30:02 UTC
+Date/Publication: 2026-12-07 00:40:02 UTC
